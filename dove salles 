@@ -1,0 +1,172 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_PRODUCTS 15
+
+// Структура за продукт
+struct Product {
+    char name[40];
+    char type[20];  // "Bar Soap", "Shower Gel", "Lotion"
+    double price;
+    int unitsSold;
+};
+
+// Глобален масив с продукти
+struct Product products[MAX_PRODUCTS];
+int productCount = 0;
+
+// ----------------------------
+// Добави продукт
+// ----------------------------
+void addProduct(char name[], char type[], double price) {
+    if (productCount >= MAX_PRODUCTS) {
+        printf("Не може да добавите повече продукти, достигнат е максимумът!\n");
+        return;
+    }
+    strcpy(products[productCount].name, name);
+    strcpy(products[productCount].type, type);
+    products[productCount].price = price;
+    products[productCount].unitsSold = 0;
+    productCount++;
+}
+
+// ----------------------------
+// Продай продукт
+// ----------------------------
+void sellProduct(int productNumber, int quantity) {
+    if (productNumber >= 0 && productNumber < productCount) {
+        products[productNumber].unitsSold += quantity;
+        printf("Продадени %d x %s\n", quantity, products[productNumber].name);
+    } else {
+        printf("Невалиден номер на продукт!\n");
+    }
+}
+
+// ----------------------------
+// Покажи всички продукти
+// ----------------------------
+void showAllProducts() {
+    printf("\n========================================\n");
+    printf(" ВСИЧКИ DOVE ПРОДУКТИ\n");
+    printf("========================================\n\n");
+
+    for (int i = 0; i < productCount; i++) {
+        printf("%d. %s (%s)\n", i, products[i].name, products[i].type);
+        printf(" Цена: %.2f лв\n", products[i].price);
+        printf(" Продадени бройки: %d\n\n", products[i].unitsSold);
+    }
+}
+
+// ----------------------------
+// Покажи най-продавания тип продукт
+// ----------------------------
+void showMostPopular() {
+    int barSoapSales = 0, showerGelSales = 0, lotionSales = 0;
+    double barSoapRevenue = 0.0, showerGelRevenue = 0.0, lotionRevenue = 0.0;
+
+    // Сумиране на продажбите по тип
+    for (int i = 0; i < productCount; i++) {
+        if (strcmp(products[i].type, "Bar Soap") == 0) {
+            barSoapSales += products[i].unitsSold;
+            barSoapRevenue += products[i].unitsSold * products[i].price;
+        } else if (strcmp(products[i].type, "Shower Gel") == 0) {
+            showerGelSales += products[i].unitsSold;
+            showerGelRevenue += products[i].unitsSold * products[i].price;
+        } else if (strcmp(products[i].type, "Lotion") == 0) {
+            lotionSales += products[i].unitsSold;
+            lotionRevenue += products[i].unitsSold * products[i].price;
+        }
+    }
+
+    // Покажи резултатите
+    printf("\n========================================\n");
+    printf(" ОТЧЕТ ЗА ПРОДАЖБИТЕ НА DOVE\n");
+    printf("========================================\n\n");
+
+    printf("Твърд сапун:\n Продадени бройки: %d\n Приход: %.2f лв\n\n", barSoapSales, barSoapRevenue);
+    printf("Гел за душ:\n Продадени бройки: %d\n Приход: %.2f лв\n\n", showerGelSales, showerGelRevenue);
+    printf("Лосион:\n Продадени бройки: %d\n Приход: %.2f лв\n\n", lotionSales, lotionRevenue);
+
+    // Най-продаваният тип
+    int maxSales = barSoapSales;
+    char winner[20] = "Твърд сапун";
+
+    if (showerGelSales > maxSales) {
+        maxSales = showerGelSales;
+        strcpy(winner, "Гел за душ");
+    }
+
+    if (lotionSales > maxSales) {
+        maxSales = lotionSales;
+        strcpy(winner, "Лосион");
+    }
+
+    printf("========================================\n");
+    printf("НАЙ-ПРОДАВАН: %s (%d продадени бройки)\n", winner, maxSales);
+    printf("========================================\n");
+}
+
+// ----------------------------
+// Общо приходи
+// ----------------------------
+void showTotalRevenue() {
+    double total = 0.0;
+    for (int i = 0; i < productCount; i++) {
+        total += products[i].unitsSold * products[i].price;
+    }
+
+    printf("\n========================================\n");
+    printf("Общо приходи: %.2f лв\n", total);
+    printf("========================================\n");
+}
+
+// ----------------------------
+// Главна функция
+// ----------------------------
+int main() {
+    printf("========================================\n");
+    printf(" СИСТЕМА ЗА ПРОДАЖБА НА DOVE ПРОДУКТИ\n");
+    printf("========================================\n\n");
+
+    // Добавяне на продукти
+    // Твърд сапун
+    addProduct("Dove Beauty Bar White", "Bar Soap", 5.99);
+    addProduct("Dove Beauty Bar Sensitive", "Bar Soap", 6.49);
+    addProduct("Dove Beauty Bar Pink", "Bar Soap", 5.99);
+
+    // Гелове за душ
+    addProduct("Dove Body Wash Deep Moisture", "Shower Gel", 8.99);
+    addProduct("Dove Body Wash Sensitive", "Shower Gel", 8.99);
+    addProduct("Dove Body Wash Shea Butter", "Shower Gel", 9.49);
+
+    // Лосиони
+    addProduct("Dove Body Lotion Deep Moisture", "Lotion", 7.99);
+    addProduct("Dove Body Lotion Essential", "Lotion", 7.99);
+    addProduct("Dove Body Lotion Shea Butter", "Lotion", 8.49);
+
+    printf("Добавени са %d Dove продукта в системата.\n", productCount);
+
+    // Задаване на продажби
+    sellProduct(0, 50);
+    sellProduct(1, 35);
+    sellProduct(2, 40);
+
+    sellProduct(3, 30);
+    sellProduct(4, 25);
+    sellProduct(5, 20);
+
+    sellProduct(6, 18);
+    sellProduct(7, 15);
+    sellProduct(8, 12);
+
+    // Покажи всички продукти
+    showAllProducts();
+
+    // Покажи най-продавания тип продукт
+    showMostPopular();
+
+    // Покажи общите приходи
+    showTotalRevenue();
+
+    return 0;
+}
